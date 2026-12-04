@@ -9,7 +9,7 @@ const hasAppleCreds = Boolean(
 module.exports = {
   appId: 'com.faynosync.electronexample',
   productName: 'FaynoSync',
-  files: ['src/**/*', 'main.js', 'package.json'],
+  files: ['src/**/*', 'package.json'],
   extraMetadata: {
     faynosync: {
       appName: process.env.APP_NAME,

@@ -1,5 +1,3 @@
-const { systemPlatform, systemArch } = require('@faynosync/sdk-js');
-const { getClient } = require('./updater.js');
 const { app_name, version, channel, reportKey, reportIntervalMs } = require('./config.js');
 
 const EVENT_TYPES = [
@@ -28,12 +26,12 @@ function buildDetails(type, reason) {
   return {
     message: `${reason} during ${type}`,
     timestamp: new Date().toISOString(),
-    platform: systemPlatform(),
-    arch: systemArch(),
+    platform: process.platform,
+    arch: process.arch,
   };
 }
 
-async function sendRandomReport(deviceId) {
+async function sendRandomReport(updater) {
   if (!reportKey) return;
 
   const type = pick(EVENT_TYPES);
@@ -41,14 +39,14 @@ async function sendRandomReport(deviceId) {
   const details = buildDetails(type, reason);
 
   try {
-    const resp = await getClient().reportEvent({
+    const resp = await updater.client.reportEvent({
       reportKey,
-      deviceId,
+      deviceId: updater.getDeviceId(),
       appName: app_name,
       version,
       channel,
-      platform: systemPlatform(),
-      arch: systemArch(),
+      platform: process.platform,
+      arch: process.arch,
       event: { type, reason },
       ...(details ? { details } : {}),
     });
@@ -60,14 +58,14 @@ async function sendRandomReport(deviceId) {
 
 let timer = null;
 
-function startReporting(deviceId) {
+function startReporting(updater) {
   if (!reportKey) {
     console.log('REPORT_KEY not set, skipping demo reports');
     return;
   }
   if (timer) return;
-  sendRandomReport(deviceId);
-  timer = setInterval(() => sendRandomReport(deviceId), reportIntervalMs);
+  sendRandomReport(updater);
+  timer = setInterval(() => sendRandomReport(updater), reportIntervalMs);
 }
 
 function stopReporting() {

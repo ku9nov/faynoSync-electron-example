@@ -1,35 +1,24 @@
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
 const os = require('os');
 const path = require('path');
 const fs = require('fs');
-const crypto = require('crypto');
-const { version, app_name } = require('./config.js');
-const { checkForUpdates, openUpdateChoice } = require('./updater.js');
+const { initFaynoSync } = require('@faynosync/electron');
+const { version, app_name, channel, owner, baseURL, edgeURL, autoDownload } = require('./config.js');
 const { startReporting } = require('./reports.js');
 
-let deviceId;
-function getDeviceId() {
-  if (deviceId) return deviceId;
-  const deviceIdPath = path.join(app.getPath('userData'), 'device-id');
-  try {
-    const stored = fs.readFileSync(deviceIdPath, 'utf8').trim();
-    if (stored) {
-      deviceId = stored;
-      return deviceId;
-    }
-  } catch (err) {
-    if (err.code !== 'ENOENT') {
-      console.error('Error reading device id:', err);
-    }
-  }
-  deviceId = crypto.randomUUID();
-  try {
-    fs.writeFileSync(deviceIdPath, deviceId);
-  } catch (err) {
-    console.error('Error persisting device id:', err);
-  }
-  return deviceId;
-}
+let mainWindow = null;
+
+const updater = initFaynoSync({
+  baseURL,
+  edgeURL: edgeURL || undefined,
+  owner,
+  appName: app_name,
+  version,
+  channels: { stable: channel },
+  autoDownload,
+  allowDevChecks: !app.isPackaged,
+  getWindow: () => mainWindow,
+});
 
 function getLinuxDistributionFamily() {
   let distroFamily = 'Linux';
@@ -58,7 +47,7 @@ function createWindow() {
   }
   const title = `${app_name} - v${version} (${osName}-${pcArch})`;
 
-  let win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
     minWidth: 600,
@@ -69,46 +58,47 @@ function createWindow() {
     },
   });
 
-  win.setTitle(title);
+  mainWindow.setTitle(title);
+  mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
-  // Update the path to the renderer files
-  const indexPath = path.join(__dirname, '../renderer/index.html');
-  win.loadFile(indexPath);
-
-  // Pass version to renderer
-  win.webContents.on('did-finish-load', () => {
-    win.webContents.executeJavaScript(`
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.executeJavaScript(`
       window.version = "${version}";
       document.getElementById('version').textContent = 'v${version}';
     `);
-    // Check for updates after window is loaded
-    checkForUpdates(getDeviceId());
   });
 
-  win.on('closed', () => {
-    win = null;
-  });
-
-  // Handle IPC events
-  ipcMain.on('check-updates', () => {
-    checkForUpdates(getDeviceId());
-  });
-
-  ipcMain.on('update-now', () => {
-    openUpdateChoice();
-  });
-
-  ipcMain.on('open-settings', () => {
-    dialog.showMessageBox({
-      type: 'info',
-      title: 'Settings',
-      message: 'This is a Hello World example application — what did you expect to see here?',
-      buttons: ['OK']
-    });
+  mainWindow.on('closed', () => {
+    mainWindow = null;
   });
 }
 
+function createMenu() {
+  const template = [
+    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
+    { role: 'fileMenu' },
+    { role: 'editMenu' },
+    { role: 'viewMenu' },
+    { label: 'Updates', submenu: updater.menuItems() },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+ipcMain.on('check-updates', () => {
+  updater.checkForUpdates(true);
+});
+
+ipcMain.on('open-settings', () => {
+  dialog.showMessageBox({
+    type: 'info',
+    title: 'Settings',
+    message: 'This is a Hello World example application — what did you expect to see here?',
+    buttons: ['OK']
+  });
+});
+
 app.whenReady().then(() => {
+  createMenu();
   createWindow();
-  startReporting(getDeviceId());
+  startReporting(updater);
 });
