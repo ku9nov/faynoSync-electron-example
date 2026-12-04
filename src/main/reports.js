@@ -1,4 +1,4 @@
-const { app_name, version, channel, reportKey, reportIntervalMs } = require('./config.js');
+const { reportKey, reportIntervalMs } = require('./config.js');
 
 const EVENT_TYPES = [
   'crash',
@@ -39,17 +39,7 @@ async function sendRandomReport(updater) {
   const details = buildDetails(type, reason);
 
   try {
-    const resp = await updater.client.reportEvent({
-      reportKey,
-      deviceId: updater.getDeviceId(),
-      appName: app_name,
-      version,
-      channel,
-      platform: process.platform,
-      arch: process.arch,
-      event: { type, reason },
-      ...(details ? { details } : {}),
-    });
+    const resp = await updater.report({ reportKey, event: { type, reason }, details });
     console.log('Report sent:', { type, reason, withDetails: Boolean(details), ...resp });
   } catch (err) {
     console.error('Report failed:', err.message);

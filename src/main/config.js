@@ -6,6 +6,7 @@ module.exports = {
   app_name: process.env.APP_NAME || baked.appName || packageJson.name,
   version: process.env.VERSION || baked.version || packageJson.version,
   channel: process.env.CHANNEL || baked.channel || "nightly",
+  betaChannel: process.env.BETA_CHANNEL || baked.betaChannel || "",
   owner: process.env.OWNER || baked.owner || "admin",
   baseURL: process.env.BASE_URL || baked.baseURL || "http://localhost:9000",
   edgeURL: process.env.EDGE_URL || baked.edgeURL || "",

@@ -15,6 +15,7 @@ module.exports = {
       appName: process.env.APP_NAME,
       version: process.env.VERSION,
       channel: process.env.CHANNEL,
+      betaChannel: process.env.BETA_CHANNEL,
       owner: process.env.OWNER,
       baseURL: process.env.BASE_URL,
       edgeURL: process.env.EDGE_URL,

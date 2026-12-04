@@ -38,6 +38,8 @@ Create a `.env` file in the root directory with the following variables:
 APP_NAME=your_app_name
 VERSION=0.0.1
 CHANNEL=nightly
+# Optional: adds a "Receive Beta Updates" checkbox to the app menu
+BETA_CHANNEL=
 OWNER=admin
 ```
 

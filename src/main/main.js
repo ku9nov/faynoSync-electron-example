@@ -3,7 +3,7 @@ const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const { initFaynoSync } = require('@faynosync/electron');
-const { version, app_name, channel, owner, baseURL, edgeURL, autoDownload } = require('./config.js');
+const { version, app_name, channel, betaChannel, owner, baseURL, edgeURL, autoDownload } = require('./config.js');
 const { startReporting } = require('./reports.js');
 
 let mainWindow = null;
@@ -14,9 +14,10 @@ const updater = initFaynoSync({
   owner,
   appName: app_name,
   version,
-  channels: { stable: channel },
+  channels: { stable: channel, beta: betaChannel || undefined },
   autoDownload,
   allowDevChecks: !app.isPackaged,
+  showChangelog: false,
   getWindow: () => mainWindow,
 });
 
@@ -73,17 +74,6 @@ function createWindow() {
   });
 }
 
-function createMenu() {
-  const template = [
-    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
-    { role: 'fileMenu' },
-    { role: 'editMenu' },
-    { role: 'viewMenu' },
-    { label: 'Updates', submenu: updater.menuItems() },
-  ];
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
-}
-
 ipcMain.on('check-updates', () => {
   updater.checkForUpdates(true);
 });
@@ -98,7 +88,7 @@ ipcMain.on('open-settings', () => {
 });
 
 app.whenReady().then(() => {
-  createMenu();
+  Menu.setApplicationMenu(Menu.buildFromTemplate(updater.menuTemplate()));
   createWindow();
   startReporting(updater);
 });
