@@ -19,6 +19,7 @@ module.exports = {
       owner: process.env.OWNER,
       baseURL: process.env.BASE_URL,
       edgeURL: process.env.EDGE_URL,
+      downloadToken: process.env.DOWNLOAD_TOKEN,
       reportKey: process.env.REPORT_KEY,
       autoDownload: process.env.AUTO_DOWNLOAD,
     },

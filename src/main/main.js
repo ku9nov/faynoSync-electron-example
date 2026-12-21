@@ -3,7 +3,7 @@ const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const { initFaynoSync } = require('@faynosync/electron');
-const { version, app_name, channel, betaChannel, owner, baseURL, edgeURL, autoDownload } = require('./config.js');
+const { version, app_name, channel, betaChannel, owner, baseURL, edgeURL, downloadToken, autoDownload } = require('./config.js');
 const { startReporting } = require('./reports.js');
 
 let mainWindow = null;
@@ -11,6 +11,7 @@ let mainWindow = null;
 const updater = initFaynoSync({
   baseURL,
   edgeURL: edgeURL || undefined,
+  downloadToken: downloadToken || undefined,
   owner,
   appName: app_name,
   version,
