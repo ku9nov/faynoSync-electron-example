@@ -46,6 +46,20 @@
     </footer>
   </div>
 
+  <dialog id="updateModal" class="update-modal" aria-labelledby="updateModalTitle">
+    <h2 id="updateModalTitle"></h2>
+    <p id="updateModalText" class="update-modal-text"></p>
+    <pre id="updateModalChangelog" class="update-modal-changelog" tabindex="0" hidden></pre>
+    <div id="updateModalProgress" hidden>
+      <progress id="updateModalBar" class="update-modal-bar" max="100" value="0" aria-labelledby="updateModalTitle"></progress>
+      <p id="updateModalStats" class="update-modal-stats"></p>
+    </div>
+    <div class="update-modal-actions">
+      <button id="updateModalDismiss" class="btn btn-secondary"></button>
+      <button id="updateModalAccept" class="btn btn-primary"></button>
+    </div>
+  </dialog>
+
   <script src="renderer.js"></script>
 </body>
 </html>

@@ -13,5 +13,6 @@ module.exports = {
   downloadToken: process.env.DOWNLOAD_TOKEN || baked.downloadToken || "",
   reportKey: process.env.REPORT_KEY || baked.reportKey || "",
   reportIntervalMs: Number(process.env.REPORT_INTERVAL_MS) || 60000,
+  checkOnStartup: process.env.CHECK_ON_STARTUP !== "false",
   autoDownload: String(process.env.AUTO_DOWNLOAD ?? baked.autoDownload ?? "true") !== "false",
 };

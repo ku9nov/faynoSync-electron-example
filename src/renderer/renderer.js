@@ -1,4 +1,5 @@
 const { ipcRenderer } = require('electron');
+require('./updateModal.js');
 
 // Update title
 document.getElementById('title').textContent = document.title;

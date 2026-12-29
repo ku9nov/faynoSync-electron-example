@@ -60,6 +60,11 @@ npm start
 
 The application window will appear with the message "Hello, world!" and will check for updates or click the check for update button.
 
+The app shows both update UIs of `@faynosync/electron`. The app menu, the startup check and focus checks use the native dialogs. The "Check for Updates" button in the window uses a custom modal built with the `dialogs` hooks (`src/main/updateModal.js` and `src/renderer/updateModal.js`). Skip the startup check to go straight to the modal:
+```bash
+VERSION=0.0.1 CHECK_ON_STARTUP=false npm start
+```
+
 ## Building the Application
 
 ### For macOS
